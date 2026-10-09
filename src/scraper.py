@@ -10,7 +10,7 @@ def read_url():
 
     urls = []
 
-    with open("../url.txt", "r") as file:
+    with open("url.txt", "r") as file:
         for line in file:
             url = line.strip()
             if url:
