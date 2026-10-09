@@ -1,0 +1,5 @@
+venv/
+.obsidian/
+__pycache__/
+*.csv
+docs/*.md
