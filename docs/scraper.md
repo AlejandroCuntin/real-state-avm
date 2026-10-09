@@ -23,4 +23,9 @@ Is the core data extraction engine of the project, responsible for automatically
 
 We need to add it to `requests.get`, if we get "200" on `response_status_code NICE.
 
+**extract_data**: We use here BeautifulSoup. From the html of the url, we need to extract the class were we can find the list of all apartments. For each apartment we get the price of it and clear all the "span"
+if we can't "Price not visible".
 
+We create a list of the parameters "Price", "Ubication" and "Oportunity".
+
+**export_csv**: Create a csv file for excel , convert to DataFrame.
