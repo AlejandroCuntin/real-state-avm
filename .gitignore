@@ -1,4 +1,3 @@
 venv/
 obsidian/
 __pycache__/
-*.csv
