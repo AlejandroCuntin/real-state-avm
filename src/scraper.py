@@ -22,19 +22,14 @@ def read_url():
 def read_agents():
         #creating a User Agent list
 
-    user_agent_list = [
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36",
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:139.0) Gecko/20100101 Firefox/139.0",
-        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1",
-    ]
-
-    #generate a single random User Agent from the pool
-    user_agent = random.choice(user_agent_list)
-
-    #user the randomized User Agent
-    headers = {"User-Agent": user_agent}
-
-    return headers
+    user_agent_list = []
+    with open("agents.txt", "r", encoding="utf-8") as file:
+        for line in file:
+            agent = line.strip()
+            if agent:
+                user_agent_list.append(agent)
+    user_agent= random.choice(user_agent_list)
+    return {"User-Agent": user_agent}
 
 
 def get_html(url):
@@ -45,8 +40,8 @@ def get_html(url):
             response.raise_for_status() #give status of get
             status = response.status_code
         print(status)
-    except:
-        print("Error on URL")
+    except Exception as e:
+        print(f"Error on URL. Why? {e}")
         return None
 
     return response.text
@@ -67,7 +62,8 @@ def extract_data(html):
         price = i.find("span", class_="ad-preview__price")
         oportunity = i.find(class_="ad-preview__product-top-tag--Exclusive")
         where = i.find(class_="ad-preview__title")
-
+        meters = i.find("span", class_="ad-preview__char p-sm")
+        rooms = i.find("span", class_="ad-preview__char p-sm")
 
         if oportunity:
             clear_oportunity = oportunity.text.strip()
@@ -86,10 +82,22 @@ def extract_data(html):
         else:
             clear_where="where"
 
+        if meters:
+            clear_meters=int(meters.text.replace("m²", "").replace(".","").strip())
+        else:
+            clear_meters= 0
+        
+        if rooms:
+            clear_rooms=int(rooms.text.raplace("habs.", "").replace("hab.", "").strip())
+        else:
+            clear_rooms= 0
+
         data_of_apartment = {
             "price": clear_price,
             "oportunity": clear_oportunity,
-            "ubication": clear_where
+            "ubication": clear_where,
+            "meters": clear_meters,
+            "rooms": clear_rooms    
         }
 
         apartments_list.append(data_of_apartment)
