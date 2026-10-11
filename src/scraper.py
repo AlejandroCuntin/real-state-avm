@@ -1,6 +1,6 @@
 #import packages
+import random
 import time
-import csv
 import requests
 from bs4 import BeautifulSoup
 import pandas as pd 
@@ -19,14 +19,29 @@ def read_url():
     return urls
 
 
+def read_agents():
+        #creating a User Agent list
+
+    user_agent_list = [
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36",
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:139.0) Gecko/20100101 Firefox/139.0",
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1",
+    ]
+
+    #generate a single random User Agent from the pool
+    user_agent = random.choice(user_agent_list)
+
+    #user the randomized User Agent
+    headers = {"User-Agent": user_agent}
+
+    return headers
+
+
 def get_html(url):
     """Get the url of the web page"""
-    headers = {
-        "User-Agent": "Mozila/5.0 (Windows NT) 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-    }
     
     try:
-        with requests.get(url, headers=headers) as response:
+        with requests.get(url, headers=read_agents()) as response:
             response.raise_for_status() #give status of get
             status = response.status_code
         print(status)

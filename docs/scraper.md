@@ -21,7 +21,7 @@ Is the core data extraction engine of the project, responsible for automatically
 
 *Problems*: We need to add "headers" because the web page detect us has a bot, because `import requests` of python say literally "I'm a python script". This web page has a basic security sistem that blocs this type of traffic instantly.
 
-We need to add it to `requests.get`, if we get "200" on `response_status_code NICE.
+We need to add it to `requests.get`, if we get "200" on `response_status_code` NICE.
 
 **extract_data**: We use here BeautifulSoup. From the html of the url, we need to extract the class were we can find the list of all apartments. For each apartment we get the price of it and clear all the "span"
 if we can't "Price not visible".
