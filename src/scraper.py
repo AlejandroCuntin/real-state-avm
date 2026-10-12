@@ -32,14 +32,14 @@ def read_agents():
     return {"User-Agent": user_agent}
 
 
-def get_html(url):
+def get_html(url, session):
     """Get the url of the web page"""
     
     try:
-        with requests.get(url, headers=read_agents()) as response:
-            response.raise_for_status() #give status of get
-            status = response.status_code
-        print(status)
+        with session.get(url) as response:
+            response.raise_for_status()
+            print(response.status_code)
+            return response.text
     except Exception as e:
         print(f"Error on URL. Why? {e}")
         return None
@@ -61,7 +61,7 @@ def extract_data(html):
         #we want the price of the apartments, if its an oportunity and where is located
         price = i.find("span", class_="ad-preview__price")
         oportunity = i.find(class_="ad-preview__product-top-tag--Exclusive")
-        where = i.find(class_="ad-preview__title")
+        where = i.find(class_="ad-preview__subtitle")
         characteristics = i.find_all("p", class_="ad-preview__char p-sm")
 
         if oportunity:
@@ -118,7 +118,7 @@ def export_csv(list_apartments):
     df = pd.DataFrame(list_apartments)
     print(df)
 
-    df.to_csv("./file.csv", sep=';', index=False, encoding='utf-8-sig')
+    df.to_csv("./data/raw/apartments_raw.csv", sep=';', index=False, encoding='utf-8-sig')
 
 def main():
 
@@ -126,12 +126,38 @@ def main():
     urls = read_url()
 
     for url in urls:
-        html = get_html(url)
-        if html:
-            data_extracted = extract_data(html)
-            all_apartments.extend(data_extracted)
+        #download 6 pages
+        session = requests.Session()
+        session.headers.update(read_agents())
 
-        time.sleep(3)
+        session.headers.update({
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+            "Accept-Language": "es-ES,es;q=0.8,en-US;q=0.5,en;q=0.3",
+            "Referer": "https://www.google.com/",
+            "Connection": "keep-alive",
+            "Upgrade-Insecure-Requests": "1"
+        })
+
+        for page in range(1, 6):
+            if page == 1:
+                current_url = url
+            else:
+                current_url = f"{url}{page}/"
+            
+            html = get_html(current_url, session)
+            if not html:
+                print("new city")
+                break
+
+            data_extracted = extract_data(html)
+        
+            if len(data_extracted) == 0:
+                print("find no apartments on this page")
+                break
+
+            all_apartments.extend(data_extracted)      
+
+            time.sleep(random.randint(3,7))
 
     export_csv(all_apartments)
 
