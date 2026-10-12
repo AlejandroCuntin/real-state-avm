@@ -62,8 +62,7 @@ def extract_data(html):
         price = i.find("span", class_="ad-preview__price")
         oportunity = i.find(class_="ad-preview__product-top-tag--Exclusive")
         where = i.find(class_="ad-preview__title")
-        meters = i.find("span", class_="ad-preview__char p-sm")
-        rooms = i.find("span", class_="ad-preview__char p-sm")
+        characteristics = i.find_all("p", class_="ad-preview__char p-sm")
 
         if oportunity:
             clear_oportunity = oportunity.text.strip()
@@ -81,16 +80,25 @@ def extract_data(html):
             clear_where=where.text.strip()
         else:
             clear_where="where"
+    
+        clear_meters = 0
+        clear_rooms = 0
 
-        if meters:
-            clear_meters=int(meters.text.replace("m²", "").replace(".","").strip())
-        else:
-            clear_meters= 0
-        
-        if rooms:
-            clear_rooms=int(rooms.text.raplace("habs.", "").replace("hab.", "").strip())
-        else:
-            clear_rooms= 0
+        for char in characteristics:
+            texto = char.text.strip()
+            
+            if "m²" in texto:
+                try:
+                    clear_meters = int(texto.replace("m²", "").replace(".", "").strip())
+                except Exception:
+                    clear_meters = 0
+            
+            elif "hab" in texto:
+                try:
+                    clear_rooms = int(texto.replace("habs.", "").replace("hab.", "").strip())
+                except Exception:
+                    clear_rooms = 0
+
 
         data_of_apartment = {
             "price": clear_price,
