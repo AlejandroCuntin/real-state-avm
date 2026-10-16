@@ -64,6 +64,10 @@ def extract_data(html):
         where = i.find(class_="ad-preview__subtitle")
         characteristics = i.find_all("p", class_="ad-preview__char p-sm")
 
+        link_tag = i.find("a", href=True)
+        detail_url= link_tag["href"] if link_tag else None
+
+
         if oportunity:
             clear_oportunity = oportunity.text.strip()
         else:
@@ -83,21 +87,41 @@ def extract_data(html):
     
         clear_meters = 0
         clear_rooms = 0
+        clear_bathrooms = 0
+        has_elevator = 0
+        has_garage = 0
+        has_terrace = 0
+        is_bajo = 0
 
         for char in characteristics:
-            texto = char.text.strip()
+            text = char.text.strip()
             
-            if "m²" in texto:
+            if "m²" in text:
                 try:
-                    clear_meters = int(texto.replace("m²", "").replace(".", "").strip())
+                    clear_meters = int(text.replace("m²", "").replace(".", "").strip())
                 except Exception:
                     clear_meters = 0
             
-            elif "hab" in texto:
+            elif "hab" in text:
                 try:
-                    clear_rooms = int(texto.replace("habs.", "").replace("hab.", "").strip())
+                    clear_rooms = int(text.replace("habs.", "").replace("hab.", "").strip())
                 except Exception:
                     clear_rooms = 0
+            
+            elif "baño" in text:
+                try:
+                    clear_bathrooms = int(text.replace("baños", "").replace("baño", "").strip())
+                except Exception:
+                    clear_bathrooms = 0
+            #add more
+
+            elif "ascensor" in text:
+                has_elevator = 1
+            elif "garaje" in text or "parking" in text:
+                has_garage = 1
+            elif "bajo" in text:
+                is_bajo = 1
+            
 
 
         data_of_apartment = {
@@ -105,12 +129,38 @@ def extract_data(html):
             "oportunity": clear_oportunity,
             "ubication": clear_where,
             "meters": clear_meters,
-            "rooms": clear_rooms    
+            "rooms": clear_rooms,
+            "bathrooms": clear_bathrooms,
+            "elevator": has_elevator,
+            "garrage": has_garage,
+            "terrace": has_terrace,
+            "bajo": is_bajo,
+            "url": detail_url,
         }
 
         apartments_list.append(data_of_apartment)
 
     return apartments_list
+
+
+def extract_detail(html):
+        """Extract extra caracteristis of apartments"""
+
+        soup = BeautifulSoup(html, "html.parser")
+
+        detail = {
+            "garage_detail": 0,
+            "terrace_detail": 0,
+            "elevator_detail": 0,
+            "storage": 0,
+            "pool": 0,
+            "orientation": None,
+            "year_built": None,
+            "energy_cert": None,
+        }
+
+
+
 
 def export_csv(list_apartments):
 

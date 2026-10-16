@@ -47,6 +47,8 @@ if we can't "Price not visible".
 We create a list of the parameters "Price", "Ubication" and "Oportunity".
 Add rooms and meters
 
+Now if we wont to be more precise, we need to add more parameters (bathrooms, garage? etc etc...)
+
 ---
 
 **export_csv**: Create a csv file for excel , convert to DataFrame. In Data/Raw 
