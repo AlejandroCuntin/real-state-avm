@@ -1,5 +1,6 @@
 #import packages
 import random
+import re
 import time
 import requests
 from bs4 import BeautifulSoup
@@ -60,12 +61,14 @@ def extract_data(html):
     for i in apartments:
         #we want the price of the apartments, if its an oportunity and where is located
         price = i.find("span", class_="ad-preview__price")
-        oportunity = i.find(class_="ad-preview__product-top-tag--Exclusive")
+        #the tag text carries the real label (Oportunidad, Exclusivo, Céntrico...)
+        oportunity = i.find(class_=re.compile(r"ad-preview__product-top-tag"))
         where = i.find(class_="ad-preview__subtitle")
         characteristics = i.find_all("p", class_="ad-preview__char p-sm")
 
         link_tag = i.find("a", href=True)
-        detail_url= link_tag["href"] if link_tag else None
+        #links come as "/venta/..." -> make them absolute to be usable as key
+        detail_url = requests.compat.urljoin("https://www.pisos.com", link_tag["href"]) if link_tag else None
 
 
         if oportunity:
@@ -92,35 +95,45 @@ def extract_data(html):
         has_garage = 0
         has_terrace = 0
         is_bajo = 0
+        clear_floor = None
 
         for char in characteristics:
             text = char.text.strip()
-            
+            low = text.lower()
+
             if "m²" in text:
                 try:
                     clear_meters = int(text.replace("m²", "").replace(".", "").strip())
                 except Exception:
                     clear_meters = 0
-            
-            elif "hab" in text:
+
+            elif "hab" in low:
                 try:
-                    clear_rooms = int(text.replace("habs.", "").replace("hab.", "").strip())
+                    clear_rooms = int(re.sub(r"[^\d]", "", text))
                 except Exception:
                     clear_rooms = 0
-            
-            elif "baño" in text:
+
+            elif "baño" in low:
                 try:
-                    clear_bathrooms = int(text.replace("baños", "").replace("baño", "").strip())
+                    clear_bathrooms = int(re.sub(r"[^\d]", "", text))
                 except Exception:
                     clear_bathrooms = 0
-            #add more
 
-            elif "ascensor" in text:
+            #floor as a number: "1ª planta" -> 1, "Bajo" -> 0
+            elif "planta" in low:
+                digits = re.sub(r"[^\d]", "", text)
+                clear_floor = int(digits) if digits else None
+
+            elif "ascensor" in low:
                 has_elevator = 1
-            elif "garaje" in text or "parking" in text:
+            elif "garaje" in low or "parking" in low:
                 has_garage = 1
-            elif "bajo" in text:
+            elif "terraza" in low:
+                has_terrace = 1
+            #case-insensitive: the web writes "Bajo" with capital B
+            elif "bajo" in low:
                 is_bajo = 1
+                clear_floor = 0
             
 
 
@@ -131,8 +144,9 @@ def extract_data(html):
             "meters": clear_meters,
             "rooms": clear_rooms,
             "bathrooms": clear_bathrooms,
+            "floor": clear_floor,
             "elevator": has_elevator,
-            "garrage": has_garage,
+            "garage": has_garage,
             "terrace": has_terrace,
             "bajo": is_bajo,
             "url": detail_url,
