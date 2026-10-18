@@ -1,0 +1,17 @@
+# data + model
+pandas==3.0.6
+scikit-learn==1.9.1
+joblib==1.6.0
+
+# api
+fastapi==0.146.0
+uvicorn==0.54.0
+
+# scraping
+beautifulsoup4==4.15.0
+requests==2.34.2
+
+# notebooks + eda
+jupyter
+matplotlib==3.10.9
+seaborn==0.13.2
